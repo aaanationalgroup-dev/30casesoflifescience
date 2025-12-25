@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life Science Regents - 30 Comprehensive Case Studies</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 0; background-color: #f0f2f5; color: #1a1a1a; line-height: 1.7; }
+        .container { max-width: 950px; margin: 0 auto; padding: 30px; }
+        header { background: linear-gradient(135deg, #1A237E, #303F9F); color: white; padding: 40px 20px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .controls { 
+            display: flex; justify-content: center; align-items: center; gap: 20px; 
+            padding: 20px; background: #fff; border-bottom: 3px solid #303F9F; 
+            position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        select, button { padding: 12px 15px; border-radius: 8px; border: 1px solid #ccc; font-size: 15px; }
+        button { background: #303F9F; color: white; cursor: pointer; border: none; font-weight: bold; transition: 0.3s; }
+        button:hover { background: #1A237E; transform: translateY(-2px); }
+        .unit-title { background: #cfd8dc; padding: 12px; margin-top: 40px; border-radius: 4px; font-size: 1.5em; font-weight: bold; color: #263238; }
+        .question-block { background: white; margin: 25px 0; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .scenario { margin-bottom: 20px; font-size: 1.05em; text-align: justify; }
+        .options { list-style: none; padding-left: 0; }
+        .options li { margin: 12px 0; padding: 10px; border-left: 4px solid #eee; background: #fafafa; font-weight: 500; }
+        .clue { margin-top: 20px; padding: 15px; background-color: #fff9c4; border-radius: 8px; border: 1px dashed #fbc02d; font-style: italic; color: #444; }
+        @media print { .controls { display: none; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>New York State Living Environment</h1>
+    <h2>30 Advanced Case Study Analysis</h2>
+</header>
+
+<div class="controls">
+    <label for="voice-select"><b>Select English Voice:</b></label>
+    <select id="voice-select"><option value="">Loading English voices...</option></select>
+    <button id="read-aloud-button">Start Reading Exam</button>
+</div>
+
+<div class="container" id="exam-content">
+    <div class="unit-title">Unit 1: Scientific Inquiry</div>
+
+    <div class="question-block">
+        <p class="scenario"><strong>1. Scenario:</strong> A group of biology students is investigating the impact of nitrogen-rich fertilizer on the primary growth rate of Phaseolus vulgaris (common bean plants). To conduct a fair and scientifically sound test, they set up two distinct groups: an experimental group containing 50 plants treated with a specific concentration of nitrogen fertilizer, and a control group containing 50 plants grown in identical soil without any added nutrients. All plants are exposed to twelve hours of sunlight daily and receive exactly 200 milliliters of distilled water every morning. After a period of four weeks, the students measure the final height of each plant in centimeters. Based on this experimental design, what is the independent variable being tested?</p>
+        <ul class="options">
+            <li>A) The final height of the bean plants measured in centimeters.</li>
+            <li>B) The specific amount of distilled water provided to each plant daily.</li>
+            <li>C) The presence or absence of the nitrogen-rich fertilizer in the soil.</li>
+            <li>D) The duration of sunlight exposure provided to both groups of plants.</li>
+        </ul>
+        <div class="clue"><strong>Hint:</strong> Focus your attention on the single factor that the researchers are intentionally manipulating or changing between the two groups to observe its effect.</div>
+    </div>
+
+    <div class="unit-title">Final Units (Ecology and Impact)</div>
+    </div>
+
+<script>
+    const synth = window.speechSynthesis;
+    const voiceSelect = document.getElementById('voice-select');
+    const readButton = document.getElementById('read-aloud-button');
+    const content = document.getElementById('exam-content');
+    let voices = [];
+
+    function populateVoices() {
+        // 1. Get all voices and filter strictly for English (en-US, en-GB, en-AU, etc.)
+        voices = synth.getVoices().filter(v => v.lang.startsWith('en'));
+
+        // 2. Sort voices to prioritize "Female" or "Female-sounding" names (Google, Samantha, Victoria, etc.)
+        voices.sort((a, b) => {
+            const femaleNames = ['female', 'samantha', 'victoria', 'google us english', 'karen', 'moira'];
+            const aIsFemale = femaleNames.some(name => a.name.toLowerCase().includes(name));
+            const bIsFemale = femaleNames.some(name => b.name.toLowerCase().includes(name));
+            if (aIsFemale && !bIsFemale) return -1;
+            if (!aIsFemale && bIsFemale) return 1;
+            return 0;
+        });
+
+        // 3. Populate the dropdown
+        voiceSelect.innerHTML = voices.map(v => 
+            `<option value="${v.name}">${v.name} (${v.lang})</option>`
+        ).join('');
+    }
+
+    // Handle voice loading for different browsers
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = populateVoices;
+    }
+    populateVoices();
+
+    readButton.addEventListener('click', () => {
+        if (synth.speaking) {
+            synth.cancel();
+            readButton.textContent = 'Start Reading Exam';
+            return;
+        }
+
+        // Get the full text from the container
+        const fullText = content.innerText;
+        
+        // Create the utterance
+        const utter = new SpeechSynthesisUtterance(fullText);
+        
+        // STRIKT: Ensure language is set to English to prevent Chinese pronunciation
+        utter.lang = 'en-US'; 
+        
+        // Select the chosen voice
+        const selectedVoice = voices.find(v => v.name === voiceSelect.value);
+        if (selectedVoice) {
+            utter.voice = selectedVoice;
+            // Double check language of selected voice
+            utter.lang = selectedVoice.lang;
+        }
+
+        utter.onstart = () => { readButton.textContent = 'Stop Reading'; };
+        utter.onend = () => { readButton.textContent = 'Start Reading Exam'; };
+        utter.onerror = (event) => { console.error('SpeechSynthesis Error', event); };
+
+        synth.speak(utter);
+    });
+</script>
+
+</body>
+</html>
